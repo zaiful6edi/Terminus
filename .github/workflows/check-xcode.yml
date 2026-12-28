@@ -6,7 +6,7 @@ on:
 
 jobs:
   check:
-    runs-on: macos-26
+    runs-on: macos-27
 
     steps:
       - name: Check macOS and architecture
