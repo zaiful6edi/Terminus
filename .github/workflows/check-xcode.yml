@@ -1,0 +1,21 @@
+
+name: Check Xcode Environment
+
+on:
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: macos-26
+
+    steps:
+      - name: Check macOS and architecture
+        run: |
+          sw_vers
+          uname -m
+
+      - name: Check available Xcode versions
+        run: |
+          ls -d /Applications/Xcode*.app
+          xcodebuild -version
+          xcodebuild -showsdks
