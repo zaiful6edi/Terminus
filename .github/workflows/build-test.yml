@@ -1,0 +1,45 @@
+
+name: Terminus Compile Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Xcode version
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Compile Demo without signing
+        shell: bash
+        run: |
+          set +e
+          xcodebuild \
+            -project demo/Demo.xcodeproj \
+            -scheme Demo \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/TerminusBuild" \
+            CODE_SIGNING_ALLOWED=NO \
+            build > "$RUNNER_TEMP/build.log" 2>&1
+          result=$?
+          echo "BUILD_EXIT_CODE=$result"
+          grep -nE 'error:|warning:|BUILD FAILED|BUILD SUCCEEDED' \
+            "$RUNNER_TEMP/build.log" | tail -80 || true
+          exit "$result"
+
+      - name: Upload compiler log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: terminus-compiler-log
+          path: ${{ runner.temp }}/build.log
+          if-no-files-found: warn
